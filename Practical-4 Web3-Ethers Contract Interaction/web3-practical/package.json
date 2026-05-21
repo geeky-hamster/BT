@@ -1,0 +1,17 @@
+{
+  "name": "web3-practical",
+  "version": "1.0.0",
+  "description": "Web3.js/Ethers.js smart contract interaction",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite"
+  },
+  "dependencies": {
+    "ethers": "^6.16.0",
+    "vite": "^5.4.21"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}

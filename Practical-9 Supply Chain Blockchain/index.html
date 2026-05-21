@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Supply Chain DApp</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h2>Supply Chain DApp</h2>
+    <div class="container">
+        <h3>Create Product</h3>
+        <input type="number" id="pid" placeholder="Product ID">
+        <input type="text" id="pname" placeholder="Product Name">
+        <button onclick="createProduct()">Create</button>
+
+        <h3>Ship Product</h3>
+        <input type="number" id="shipId" placeholder="Product ID">
+        <button onclick="shipProduct()">Ship</button>
+
+        <h3>Deliver Product</h3>
+        <input type="number" id="deliverId" placeholder="Product ID">
+        <button onclick="deliverProduct()">Deliver</button>
+
+        <h3>Get Product Info</h3>
+        <input type="number" id="getId" placeholder="Product ID">
+        <button onclick="getProduct()">Get Info</button>
+        <p id="output"></p>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/web3@1.8.2/dist/web3.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

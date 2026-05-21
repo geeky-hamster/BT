@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Auction DApp</title>
+</head>
+<body>
+    <h2>Decentralized Auction</h2>
+
+    <h3>Place Bid</h3>
+    <input type="number" id="bidAmount" placeholder="Enter Bid in Wei">
+    <button onclick="placeBid()">Bid</button>
+
+    <h3>Withdraw</h3>
+    <button onclick="withdraw()">Withdraw Funds</button>
+
+    <h3>Auction Info</h3>
+    <button onclick="getInfo()">Get Info</button>
+    <p id="output"></p>
+
+    <button onclick="endAuction()">End Auction (Owner)</button>
+
+    <script src="https://cdn.jsdelivr.net/npm/web3@1.8.2/dist/web3.min.js"></script>
+    <script>
+        let web3;
+        let contract;
+        let account;
+
+        const abi = [
+  {
+    "inputs": [],
+    "name": "bid",
+    "outputs": [],
+    "stateMutability": "payable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "endAuction",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "_biddingTime",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "nonpayable",
+    "type": "constructor"
+  },
+  {
+    "inputs": [],
+    "name": "withdraw",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "auctionEndTime",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "ended",
+    "outputs": [
+      {
+        "internalType": "bool",
+        "name": "",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "getTimeLeft",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "highestBid",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "highestBidder",
+    "outputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "owner",
+    "outputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "name": "pendingReturns",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  }
+];
+        const address = "0x3CC6b1bec18d6441D7237cD08cbC291C610125ce";
+
+        window.onload = async () => {
+            if (window.ethereum) {
+                web3 = new Web3(window.ethereum);
+                await window.ethereum.request({ method: 'eth_requestAccounts' });
+                const accounts = await web3.eth.getAccounts();
+                account = accounts[0];
+                contract = new web3.eth.Contract(abi, address);
+            }
+        };
+
+        async function placeBid() {
+            const amount = document.getElementById("bidAmount").value;
+            await contract.methods.bid().send({
+                from: account,
+                value: amount
+            });
+            alert("Bid Placed!");
+        }
+
+        async function withdraw() {
+            await contract.methods.withdraw().send({ from: account });
+            alert("Withdraw Successful!");
+        }
+
+        async function endAuction() {
+            await contract.methods.endAuction().send({ from: account });
+            alert("Auction Ended!");
+        }
+
+        async function getInfo() {
+            const highestBid = await contract.methods.highestBid().call();
+            const highestBidder = await contract.methods.highestBidder().call();
+            const timeLeft = await contract.methods.getTimeLeft().call();
+            document.getElementById("output").innerText =
+                "Highest Bid: " + highestBid +
+                "\nHighest Bidder: " + highestBidder +
+                "\nTime Left: " + timeLeft + " seconds";
+        }
+    </script>
+</body>
+</html>
