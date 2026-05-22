@@ -41,6 +41,19 @@ const abi = [
         "type": "uint256"
       }
     ],
+    "name": "shipProduct",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "_id",
+        "type": "uint256"
+      }
+    ],
     "name": "getProduct",
     "outputs": [
       {
@@ -100,62 +113,84 @@ const abi = [
     ],
     "stateMutability": "view",
     "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint256",
-        "name": "_id",
-        "type": "uint256"
-      }
-    ],
-    "name": "shipProduct",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
   }
 ];
-const address = "0x7b18B81504435d40097Fa4a777252cBc8449638B"; // Replace with your deployed contract address
+const address = "0x9D7f74d0C41E726EC95884E0e97Fa6129e3b5E99"; // Replace with your deployed contract address
 
 window.onload = async () => {
     if (window.ethereum) {
-        web3 = new Web3(window.ethereum);
-        await window.ethereum.request({ method: 'eth_requestAccounts' });
-        const accounts = await web3.eth.getAccounts();
-        account = accounts[0];
-        contract = new web3.eth.Contract(abi, address);
-        console.log("Connected:", account);
+        try {
+            web3 = new Web3(window.ethereum);
+            await window.ethereum.request({ method: 'eth_requestAccounts' });
+            const accounts = await web3.eth.getAccounts();
+            account = accounts[0];
+            contract = new web3.eth.Contract(abi, address);
+            console.log("Connected to account:", account);
+        } catch (error) {
+            console.error("User denied account access or error occurred:", error);
+        }
     } else {
-        alert("Install MetaMask!");
+        alert("Please install MetaMask!");
     }
 };
 
 async function createProduct() {
     const id = document.getElementById("pid").value;
     const name = document.getElementById("pname").value;
-    await contract.methods.createProduct(id, name).send({ from: account });
-    alert("Product Created!");
+    
+    // Prevent empty string error
+    if (!id || !name) return alert("Please enter both an ID and a Name.");
+
+    try {
+        await contract.methods.createProduct(id, name).send({ from: account });
+        alert("Product Created!");
+    } catch (error) {
+        console.error("Error creating product:", error);
+    }
 }
 
 async function shipProduct() {
     const id = document.getElementById("shipId").value;
-    await contract.methods.shipProduct(id).send({ from: account });
-    alert("Product Shipped!");
+    
+    if (!id) return alert("Please enter an ID.");
+
+    try {
+        await contract.methods.shipProduct(id).send({ from: account });
+        alert("Product Shipped!");
+    } catch (error) {
+        console.error("Error shipping product:", error);
+    }
 }
 
 async function deliverProduct() {
     const id = document.getElementById("deliverId").value;
-    await contract.methods.deliverProduct(id).send({ from: account });
-    alert("Product Delivered!");
+    
+    if (!id) return alert("Please enter an ID.");
+
+    try {
+        await contract.methods.deliverProduct(id).send({ from: account });
+        alert("Product Delivered!");
+    } catch (error) {
+        console.error("Error delivering product:", error);
+    }
 }
 
 async function getProduct() {
     const id = document.getElementById("getId").value;
-    const product = await contract.methods.getProduct(id).call();
-    const stateMap = ["Created", "Shipped", "Delivered"];
-    document.getElementById("output").innerText =
-        "ID: " + product[0] +
-        "\nName: " + product[1] +
-        "\nManufacturer: " + product[2] +
-        "\nStatus: " + stateMap[product[3]];
+    
+    if (!id) return alert("Please enter an ID to fetch.");
+
+    try {
+        const product = await contract.methods.getProduct(id).call();
+        const stateMap = ["Created", "Shipped", "Delivered"];
+        
+        document.getElementById("output").innerText =
+            "ID: " + product[0] +
+            "\nName: " + product[1] +
+            "\nManufacturer: " + product[2] +
+            "\nStatus: " + stateMap[product[3]];
+    } catch (error) {
+        console.error("Error fetching product:", error);
+        alert("Failed to get product. Check console. Are you on the right network?");
+    }
 }
